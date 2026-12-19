@@ -1,0 +1,18 @@
+--- a/ArmDTPlatform/ArmDTPlatform.cpp
++++ b/ArmDTPlatform/ArmDTPlatform.cpp
+@@ -176,6 +176,15 @@
+   if (!IODTPlatformExpert::configure (provider)) {
+     return false;
+   }
++  // Board-specific DT fallback: MobileGestalt reads root "platform-name" for
++  // HardwarePlatform; SiriPreferenceExtension / sirittsd / axassetsd dereference
++  // it without a null check. Preserve any firmware-provided value.
++  if (provider->getProperty ("platform-name") == nullptr) {
++    char boardPlatform[] = "x1e80100";
++    if (!provider->setProperty ("platform-name", boardPlatform, sizeof (boardPlatform))) {
++      IOLog ("ArmDTPlatform: platform-name unavailable\n");
++    }
++  }
+   if (platformStage == 2) {
+     platformStageReset ();
+   }
